@@ -1,22 +1,17 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 type Alert = { id: string; type: string; message: string; createdAt: string }
 type Listing = {
-  id: string
-  url: string
-  liveUrl: string | null
-  status: string
-  lastChecked: string | null
-  directory: { name: string; daScore: number; domain: string }
-  alerts: Alert[]
+  id: string; url: string; liveUrl: string | null; status: string; lastChecked: string | null
+  directory: { name: string; daScore: number; domain: string }; alerts: Alert[]
 }
 
-const STATUS_COLOR: Record<string, string> = {
-  active: "bg-green-100 text-green-700",
-  broken: "bg-red-100 text-red-700",
-  pending: "bg-yellow-100 text-yellow-700",
+const STATUS_STYLES: Record<string, string> = {
+  active:  "bg-green-500/10 text-green-400 border border-green-500/20",
+  broken:  "bg-red-500/10 text-red-400 border border-red-500/20",
+  pending: "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20",
 }
 
 export default function Dashboard() {
@@ -37,99 +32,89 @@ export default function Dashboard() {
 
   const active = listings.filter(l => l.status === "active").length
   const broken = listings.filter(l => l.status === "broken").length
-  const avgDA = listings.length
-    ? Math.round(listings.reduce((s, l) => s + l.directory.daScore, 0) / listings.length)
-    : 0
+  const avgDA  = listings.length ? Math.round(listings.reduce((s, l) => s + l.directory.daScore, 0) / listings.length) : 0
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-6 py-16">
-        <div className="mb-10">
-          <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Listing Health Monitor</div>
-          <h1 className="text-3xl font-black mb-2">Your Directory Dashboard</h1>
-          <p className="text-gray-500 text-sm">Track the health of all your directory listings in one place.</p>
-        </div>
+    <main className="min-h-screen" style={{ background: "#080810" }}>
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="orb orb-blue w-80 h-80 top-20 right-0" />
+        <div className="orb orb-purple w-64 h-64 bottom-20 -left-10" />
+      </div>
+
+      <div className="relative z-10 max-w-4xl mx-auto px-6 pt-28 pb-20">
+        <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-2">Listing Health Monitor</div>
+        <h1 className="text-3xl font-black text-white mb-8">Your Directory Dashboard</h1>
 
         {!submitted ? (
-          <form onSubmit={load} className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md">
-            <label className="block text-sm font-semibold mb-2">Enter your email to view your listings</label>
-            <input
-              type="email" required value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="you@yourapp.com"
-              className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-black"
-            />
-            <button
-              type="submit" disabled={loading}
-              className="w-full bg-black text-white rounded-lg py-3 font-bold text-sm hover:bg-gray-900 disabled:opacity-50 transition"
-            >
-              {loading ? "Loading…" : "View My Listings →"}
-            </button>
-          </form>
+          <div className="glass-light rounded-3xl p-8 max-w-md glow-blue">
+            <div className="text-white/40 text-sm mb-6">Enter your email to view your live directory listings.</div>
+            <form onSubmit={load} className="space-y-4">
+              <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
+                placeholder="you@yourapp.com" className="input-glass w-full rounded-xl px-4 py-3 text-sm" />
+              <button type="submit" disabled={loading}
+                className="w-full py-3 rounded-xl font-bold text-white text-sm disabled:opacity-50 transition-all"
+                style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>
+                {loading ? "Loading…" : "View My Listings →"}
+              </button>
+            </form>
+          </div>
         ) : (
           <>
-            {/* Stats */}
+            {/* Stats bento */}
             <div className="grid grid-cols-3 gap-4 mb-8">
               {[
-                { label: "Active Listings", value: active, color: "text-green-600" },
-                { label: "Broken Listings", value: broken, color: "text-red-500" },
-                { label: "Average DA Score", value: avgDA, color: "text-blue-600" },
+                { label: "Active",    value: active, color: "text-green-400" },
+                { label: "Broken",    value: broken, color: "text-red-400" },
+                { label: "Avg DA",    value: avgDA,  color: "text-purple-400" },
               ].map(s => (
-                <div key={s.label} className="bg-white border border-gray-200 rounded-xl p-5 text-center">
+                <div key={s.label} className="glass glass-hover rounded-2xl p-5 text-center">
                   <div className={`text-3xl font-black mb-1 ${s.color}`}>{s.value}</div>
-                  <div className="text-xs text-gray-500 font-medium">{s.label}</div>
+                  <div className="text-white/30 text-xs uppercase tracking-wider">{s.label}</div>
                 </div>
               ))}
             </div>
 
             {listings.length === 0 ? (
-              <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-                <div className="text-2xl font-bold mb-2">No listings yet</div>
-                <p className="text-gray-500 text-sm mb-6">Your directory listings will appear here once your submission plan is complete.</p>
-                <a href="/#pricing" className="bg-black text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-gray-900 transition">
+              <div className="glass rounded-3xl p-12 text-center">
+                <div className="text-white font-bold text-xl mb-2">No listings yet</div>
+                <p className="text-white/40 text-sm mb-6">Listings appear here after your submission plan completes.</p>
+                <a href="/#pricing" className="inline-block py-3 px-6 rounded-xl font-bold text-white text-sm"
+                  style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}>
                   Get Listed →
                 </a>
               </div>
             ) : (
               <div className="space-y-3">
                 {listings.map(listing => (
-                  <div key={listing.id} className="bg-white border border-gray-200 rounded-xl p-5">
+                  <div key={listing.id} className="glass glass-hover rounded-2xl p-5">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <div className="font-bold text-sm mb-1">{listing.directory.name}</div>
-                        <div className="text-xs text-gray-400">{listing.directory.domain}</div>
+                        <div className="text-white font-bold text-sm mb-0.5">{listing.directory.name}</div>
+                        <div className="text-white/30 text-xs">{listing.directory.domain}</div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-gray-500">DA {listing.directory.daScore}</span>
-                        <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_COLOR[listing.status]}`}>
+                        <span className="text-white/40 text-xs font-semibold">DA {listing.directory.daScore}</span>
+                        <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_STYLES[listing.status]}`}>
                           {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
                         </span>
                       </div>
                     </div>
-
                     {listing.liveUrl && (
                       <a href={listing.liveUrl} target="_blank" rel="noopener noreferrer"
-                        className="text-xs text-blue-600 hover:underline block mb-3 truncate">
-                        {listing.liveUrl}
-                      </a>
+                        className="text-blue-400 text-xs hover:underline block mb-2 truncate">{listing.liveUrl}</a>
                     )}
-
                     {listing.lastChecked && (
-                      <div className="text-xs text-gray-400">
-                        Last checked: {new Date(listing.lastChecked).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                      <div className="text-white/20 text-xs">
+                        Checked: {new Date(listing.lastChecked).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                       </div>
                     )}
-
                     {listing.alerts.length > 0 && (
-                      <div className="mt-3 border-t border-gray-100 pt-3 space-y-1">
-                        {listing.alerts.map(alert => (
-                          <div key={alert.id} className={`text-xs px-3 py-2 rounded-lg ${
-                            alert.type === "broken" ? "bg-red-50 text-red-700" :
-                            alert.type === "restored" ? "bg-green-50 text-green-700" :
-                            "bg-gray-50 text-gray-600"
-                          }`}>
-                            {alert.message}
-                          </div>
+                      <div className="mt-3 pt-3 border-t border-white/05 space-y-1">
+                        {listing.alerts.map(a => (
+                          <div key={a.id} className={`text-xs px-3 py-2 rounded-lg ${
+                            a.type === "broken" ? "bg-red-500/10 text-red-400" :
+                            a.type === "restored" ? "bg-green-500/10 text-green-400" : "bg-white/05 text-white/50"
+                          }`}>{a.message}</div>
                         ))}
                       </div>
                     )}
@@ -138,13 +123,13 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Upsell if no monitor subscription */}
-            <div className="mt-8 bg-black text-white rounded-2xl p-8 text-center">
-              <h3 className="text-xl font-black mb-2">Auto-monitor all your listings</h3>
-              <p className="text-gray-400 text-sm mb-6">
-                Get alerted the moment a listing breaks. Pro plan auto-resubmits for you. $19–$49/mo.
-              </p>
-              <a href="/api/stripe/checkout" className="inline-block bg-white text-black font-bold py-3 px-8 rounded-xl hover:bg-gray-100 transition text-sm">
+            {/* Upsell */}
+            <div className="glass-light rounded-3xl p-8 text-center mt-8 glow-purple">
+              <h3 className="text-xl font-black text-white mb-2">Auto-monitor all listings</h3>
+              <p className="text-white/40 text-sm mb-6">Get alerted instantly when a listing breaks. Pro plan auto-resubmits.</p>
+              <a href="/api/stripe/checkout"
+                className="inline-block py-3 px-8 rounded-xl font-bold text-white text-sm"
+                style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}>
                 Start Monitoring — $19/mo →
               </a>
             </div>

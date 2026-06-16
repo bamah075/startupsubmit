@@ -18,10 +18,7 @@ export default function ReportPage() {
   const [addMonitor, setAddMonitor] = useState(false)
 
   useEffect(() => {
-    fetch(`/api/report/${id}`).then(r => r.json()).then(data => {
-      setReport(data)
-      setLoading(false)
-    })
+    fetch(`/api/report/${id}`).then(r => r.json()).then(data => { setReport(data); setLoading(false) })
   }, [id])
 
   async function handleBuy() {
@@ -37,76 +34,87 @@ export default function ReportPage() {
   }
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: "#080810" }}>
       <div className="text-center">
-        <div className="text-2xl font-bold mb-2">Analyzing 250+ directories…</div>
-        <p className="text-gray-500">This takes about 30 seconds</p>
+        <div className="w-12 h-12 rounded-full border-2 border-purple-500 border-t-transparent animate-spin mx-auto mb-4" />
+        <div className="text-white font-bold text-lg mb-1">Analyzing 250+ directories</div>
+        <p className="text-white/40 text-sm">Usually takes about 30 seconds</p>
       </div>
     </div>
   )
 
-  if (!report) return <div className="min-h-screen flex items-center justify-center">Report not found</div>
+  if (!report) return (
+    <div className="min-h-screen flex items-center justify-center" style={{ background: "#080810" }}>
+      <div className="text-white/50">Report not found</div>
+    </div>
+  )
 
   const isSuccess = searchParams.get("success") === "true"
   const gaps = report.paid ? (report.topGaps ?? report.teaserGaps) : report.teaserGaps
 
   return (
-    <main className="min-h-screen bg-white">
-      <div className="max-w-3xl mx-auto px-6 py-16">
+    <main className="min-h-screen" style={{ background: "#080810" }}>
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="orb orb-purple w-96 h-96 top-10 -right-20" />
+        <div className="orb orb-blue w-64 h-64 bottom-20 left-10" />
+      </div>
+
+      <div className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
 
         {isSuccess && (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-8 text-green-800 font-semibold text-sm">
-            Payment successful — your full report is unlocked. Check your email for a copy.
+          <div className="glass rounded-2xl p-4 mb-8 border-green-500/30" style={{ borderColor: "rgba(34,197,94,0.3)" }}>
+            <p className="text-green-400 text-sm font-semibold">✓ Payment successful — full report unlocked. Check your email for a copy.</p>
           </div>
         )}
 
         {/* Header */}
         <div className="mb-10">
-          <div className="text-sm text-gray-400 mb-2 font-medium">Competitor Gap Report</div>
-          <h1 className="text-4xl font-black mb-4">
-            You&apos;re missing from{" "}
-            <span className="text-red-500">{report.gapCount} directories</span>{" "}
-            your competitors dominate
+          <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-3">Competitor Gap Report</div>
+          <h1 className="text-4xl font-black mb-4 leading-tight">
+            <span className="gradient-text">You&apos;re missing from </span>
+            <span className="text-red-400">{report.gapCount} directories</span>
+            <span className="gradient-text"> your competitors dominate</span>
           </h1>
           {report.aiNarrative && (
-            <p className="text-gray-600 text-lg leading-relaxed bg-gray-50 border border-gray-200 rounded-xl p-5">
-              {report.aiNarrative}
-            </p>
+            <div className="glass rounded-2xl p-5">
+              <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-2">AI Assessment</div>
+              <p className="text-white/70 text-sm leading-relaxed">{report.aiNarrative}</p>
+            </div>
           )}
         </div>
 
-        {/* Stats */}
+        {/* Stats bento */}
         <div className="grid grid-cols-3 gap-4 mb-10">
           {[
-            { label: "Directories Checked", value: "250+" },
-            { label: "Gaps Found", value: report.gapCount.toString() },
-            { label: "Est. DR Impact", value: `+${Math.round(report.gapCount * 0.4)}` },
-          ].map(stat => (
-            <div key={stat.label} className="bg-gray-50 border border-gray-200 rounded-xl p-5 text-center">
-              <div className="text-3xl font-black mb-1">{stat.value}</div>
-              <div className="text-xs text-gray-500 font-medium">{stat.label}</div>
+            { label: "Checked", value: "250+", color: "text-white" },
+            { label: "Gaps Found", value: report.gapCount, color: "text-red-400" },
+            { label: "Est. DR Impact", value: `+${Math.round(report.gapCount * 0.4)}`, color: "text-purple-400" },
+          ].map(s => (
+            <div key={s.label} className="glass glass-hover rounded-2xl p-5 text-center">
+              <div className={`text-3xl font-black mb-1 ${s.color}`}>{s.value}</div>
+              <div className="text-white/30 text-xs font-medium uppercase tracking-wider">{s.label}</div>
             </div>
           ))}
         </div>
 
         {/* Gap list */}
         <div className="mb-8">
-          <h2 className="text-lg font-bold mb-4">
-            {report.paid ? "All directory gaps" : `Top ${gaps.length} gaps (free preview)`}
+          <h2 className="text-white/50 text-xs font-bold uppercase tracking-widest mb-4">
+            {report.paid ? "All directory gaps" : `Top ${gaps.length} gaps — free preview`}
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {gaps.map((gap, i) => (
-              <div key={gap.directoryId} className="flex items-center justify-between border border-gray-200 rounded-xl px-5 py-4">
+              <div key={gap.directoryId} className="glass glass-hover rounded-2xl px-5 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-gray-400 w-5">{i + 1}</span>
+                  <span className="text-white/20 text-sm w-5">{i + 1}</span>
                   <div>
-                    <div className="font-semibold text-sm">{gap.name}</div>
-                    <div className="text-xs text-gray-400">{gap.competitorPresence.length} competitor(s) listed here</div>
+                    <div className="text-white font-semibold text-sm">{gap.name}</div>
+                    <div className="text-white/30 text-xs">{gap.competitorPresence.length} competitor(s) listed here</div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold">DA {gap.daScore}</div>
-                  <div className="text-xs text-red-500 font-medium">You&apos;re missing</div>
+                  <div className="text-white/60 text-xs font-bold">DA {gap.daScore}</div>
+                  <div className="text-red-400 text-xs font-semibold">Missing</div>
                 </div>
               </div>
             ))}
@@ -115,44 +123,37 @@ export default function ReportPage() {
 
         {/* Paywall */}
         {!report.paid && (
-          <div className="bg-gray-900 text-white rounded-2xl p-8 text-center">
-            <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
+          <div className="glass-light rounded-3xl p-8 glow-purple text-center">
+            <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-3">
               {report.gapCount - gaps.length} more gaps hidden
             </div>
-            <h3 className="text-2xl font-black mb-3">Unlock the full report — $29</h3>
-            <p className="text-gray-400 text-sm mb-6">
-              See every gap, get the priority ranking, and receive the upsell playbook to fix them all.
+            <h3 className="text-2xl font-black text-white mb-3">Unlock the full report — $29</h3>
+            <p className="text-white/40 text-sm mb-6 max-w-sm mx-auto">
+              See every gap, priority ranking, and the playbook to fix them all.
             </p>
-
-            <label className="flex items-center justify-center gap-3 text-sm text-gray-300 mb-6 cursor-pointer">
-              <input
-                type="checkbox" checked={addMonitor} onChange={e => setAddMonitor(e.target.checked)}
-                className="rounded"
-              />
-              <span>+ Add Listing Health Monitor ($19/mo) — protect your new listings automatically</span>
+            <label className="flex items-center justify-center gap-3 text-sm text-white/50 mb-6 cursor-pointer">
+              <input type="checkbox" checked={addMonitor} onChange={e => setAddMonitor(e.target.checked)} className="rounded" />
+              <span>+ Listing Health Monitor ($19/mo) — auto-protect your new listings</span>
             </label>
-
-            <button
-              onClick={handleBuy} disabled={checkingOut}
-              className="bg-white text-black font-bold py-4 px-8 rounded-xl hover:bg-gray-100 disabled:opacity-50 transition w-full text-sm"
-            >
-              {checkingOut ? "Redirecting to checkout…" : `Unlock Full Report — $29${addMonitor ? " + $19/mo" : ""} →`}
+            <button onClick={handleBuy} disabled={checkingOut}
+              className="w-full py-4 rounded-xl font-bold text-white text-sm disabled:opacity-50 transition-all"
+              style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}>
+              {checkingOut ? "Redirecting…" : `Unlock Full Report — $29${addMonitor ? " + $19/mo" : ""} →`}
             </button>
-            <p className="text-xs text-gray-500 mt-3">Money-back guarantee if we find fewer than 10 gaps</p>
+            <p className="text-white/20 text-xs mt-3">Money-back guarantee if fewer than 10 gaps found</p>
           </div>
         )}
 
-        {/* Upsell after paid */}
+        {/* Post-payment upsell */}
         {report.paid && (
-          <div className="bg-black text-white rounded-2xl p-8 text-center mt-8">
-            <h3 className="text-2xl font-black mb-3">Fix all {report.gapCount} gaps for $199</h3>
-            <p className="text-gray-400 text-sm mb-6">
-              We manually submit your startup to every directory you&apos;re missing. DA 30+ guaranteed or your money back. Done in 7–14 days.
+          <div className="glass-light rounded-3xl p-8 glow-blue text-center mt-8">
+            <h3 className="text-2xl font-black text-white mb-3">Fix all {report.gapCount} gaps — $199</h3>
+            <p className="text-white/40 text-sm mb-6">
+              We manually submit you to every missing directory. DA 30+ guaranteed or money back. Done in 7–14 days.
             </p>
-            <a
-              href="/#pricing"
-              className="inline-block bg-white text-black font-bold py-4 px-8 rounded-xl hover:bg-gray-100 transition text-sm"
-            >
+            <a href="/#pricing"
+              className="inline-block py-4 px-8 rounded-xl font-bold text-white text-sm transition-all"
+              style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>
               Get Me Listed — $199 →
             </a>
           </div>
