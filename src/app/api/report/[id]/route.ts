@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 
-export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
-  const report = await prisma.gapReport.findUnique({ where: { id: params.id } })
+export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const report = await prisma.gapReport.findUnique({ where: { id } })
   if (!report) return NextResponse.json({ error: "Not found" }, { status: 404 })
 
   const topGaps = report.topGaps as any[]
