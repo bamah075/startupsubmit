@@ -36,6 +36,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url })
   }
 
+  if (type === "ai_visibility") {
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      customer_email: email,
+      line_items: [{ price: PRICES.aiVisibility, quantity: 1 }],
+      metadata: { type: "ai_visibility" },
+      success_url: `${baseUrl}/ai-visibility?success=true`,
+      cancel_url: `${baseUrl}/ai-visibility`,
+    })
+    return NextResponse.json({ url: session.url })
+  }
+
   if (type === "agency") {
     const plan = req.headers.get("x-agency-plan") === "pro" ? PRICES.agencyPro : PRICES.agencyStarter
     const session = await stripe.checkout.sessions.create({
