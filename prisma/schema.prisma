@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  createdAt     DateTime  @default(now())
+  stripeCustomerId String? @unique
+
+  reports       GapReport[]
+  subscriptions Subscription[]
+  agency        Agency?
+}
+
+model Directory {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String   @unique
+  daScore   Int
+  niche     String[] // ["ai", "saas", "general", "b2b"]
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  listings  Listing[]
+}
+
+model GapReport {
+  id            String   @id @default(cuid())
+  userId        String?
+  email         String
+  targetUrl     String
+  competitorUrls String[]
+  gapCount      Int      @default(0)
+  topGaps       Json     // array of { directoryId, name, daScore, competitorPresence }
+  aiNarrative   String?
+  paid          Boolean  @default(false)
+  stripeSessionId String?
+  createdAt     DateTime @default(now())
+
+  user          User?    @relation(fields: [userId], references: [id])
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  userEmail   String
+  url         String
+  directoryId String
+  status      String   @default("active") // active | broken | pending
+  liveUrl     String?
+  lastChecked DateTime?
+  createdAt   DateTime @default(now())
+
+  directory   Directory @relation(fields: [directoryId], references: [id])
+  alerts      ListingAlert[]
+}
+
+model ListingAlert {
+  id        String   @id @default(cuid())
+  listingId String
+  type      String   // broken | resubmitted | restored
+  message   String
+  createdAt DateTime @default(now())
+
+  listing   Listing  @relation(fields: [listingId], references: [id])
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String
+  stripeSubscriptionId String    @unique
+  stripePriceId        String
+  plan                 String    // monitor_basic | monitor_pro | ai_visibility | agency_starter | agency_pro
+  status               String    // active | canceled | past_due
+  currentPeriodEnd     DateTime
+  createdAt            DateTime  @default(now())
+
+  user                 User      @relation(fields: [userId], references: [id])
+}
+
+model Agency {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  name      String
+  logoUrl   String?
+  domain    String?
+  plan      String   // agency_starter | agency_pro
+  credits   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  clients   AgencyClient[]
+}
+
+model AgencyClient {
+  id        String   @id @default(cuid())
+  agencyId  String
+  name      String
+  url       String
+  email     String
+  createdAt DateTime @default(now())
+
+  agency    Agency   @relation(fields: [agencyId], references: [id])
+}
