@@ -5,24 +5,15 @@ import { useState } from "react"
 type LLMScore = { llm: string; score: number; covered: number; total: number }
 type Source = { name: string; domain: string; priority: number; llms: string[]; listed: boolean }
 type ScanResult = {
-  totalSources: number
-  listedCount: number
-  missingCount: number
-  listedSources: Source[]
-  missingSources: Source[]
-  llmVisibility: LLMScore[]
-  avgScore: number
-  narrative: string
+  totalSources: number; listedCount: number; missingCount: number
+  listedSources: Source[]; missingSources: Source[]
+  llmVisibility: LLMScore[]; avgScore: number; narrative: string
 }
 
-const LLM_COLORS: Record<string, string> = {
-  chatgpt:    "bg-green-100 text-green-700",
-  perplexity: "bg-blue-100 text-blue-700",
-  gemini:     "bg-purple-100 text-purple-700",
-}
-
-const LLM_LABELS: Record<string, string> = {
-  chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini"
+const LLM_STYLES: Record<string, { pill: string; bar: string; label: string }> = {
+  chatgpt:    { pill: "bg-green-500/10 text-green-400 border border-green-500/20",  bar: "#22c55e", label: "ChatGPT" },
+  perplexity: { pill: "bg-blue-500/10 text-blue-400 border border-blue-500/20",    bar: "#3b82f6", label: "Perplexity" },
+  gemini:     { pill: "bg-purple-500/10 text-purple-400 border border-purple-500/20", bar: "#a855f7", label: "Gemini" },
 }
 
 export default function AIVisibilityPage() {
@@ -59,112 +50,155 @@ export default function AIVisibilityPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white">
-      {/* Hero */}
-      <section className="max-w-4xl mx-auto px-6 pt-20 pb-12 text-center">
-        <div className="inline-flex items-center gap-2 bg-gray-900 text-white text-xs font-bold px-4 py-2 rounded-full mb-6">
-          <span>NEW</span>
-          <span className="opacity-50">·</span>
-          <span>AI Search Visibility</span>
+    <main className="min-h-screen" style={{ background: "#080810" }}>
+      {/* Orbs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="orb orb-purple w-96 h-96 top-10 -left-20" />
+        <div className="orb orb-pink w-72 h-72 top-60 right-0" />
+        <div className="orb orb-blue w-64 h-64 bottom-20 left-1/3" />
+      </div>
+
+      <div className="relative z-10 max-w-5xl mx-auto px-6 pt-28 pb-20">
+
+        {/* Hero */}
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-8">
+            <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+            <span className="text-white/50 text-xs font-semibold">New — AI Search Visibility</span>
+          </div>
+          <h1 className="text-6xl font-black tracking-tight mb-5 leading-tight gradient-text">
+            Does Your Startup Show Up<br />When Someone Asks ChatGPT?
+          </h1>
+          <p className="text-white/40 text-lg max-w-xl mx-auto leading-relaxed">
+            40% of product discovery now happens through AI. We get you listed on every source ChatGPT, Perplexity, and Gemini trust.
+          </p>
         </div>
-        <h1 className="text-5xl font-black tracking-tight mb-5 leading-tight">
-          Does Your Startup Show Up<br />When Someone Asks ChatGPT?
-        </h1>
-        <p className="text-xl text-gray-500 mb-4 max-w-2xl mx-auto">
-          40% of product discovery now happens through AI. We get your startup listed on every source ChatGPT, Perplexity, and Gemini trust — so you show up in the answers.
-        </p>
-        <p className="text-sm text-gray-400 mb-10">Free scan · Full submission $299 · $79/mo to stay visible</p>
 
         {!result ? (
-          <form onSubmit={handleScan} className="bg-gray-50 border border-gray-200 rounded-2xl p-8 text-left max-w-xl mx-auto">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold mb-1">Your startup URL</label>
-                <input type="url" required placeholder="https://yourstartup.com"
-                  value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-black" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Company name</label>
-                  <input type="text" placeholder="Acme AI" value={form.name}
-                    onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                    className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">Category</label>
-                  <input type="text" placeholder="AI writing tool" value={form.category}
-                    onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-                    className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-black" />
-                </div>
-              </div>
-              {error && <p className="text-red-500 text-sm">{error}</p>}
-              <button type="submit" disabled={loading}
-                className="w-full bg-black text-white rounded-lg py-4 font-bold text-sm hover:bg-gray-900 disabled:opacity-50 transition">
-                {loading ? "Scanning AI sources…" : "Scan My AI Visibility — Free →"}
-              </button>
+          <div className="max-w-2xl mx-auto">
+            {/* LLM badges */}
+            <div className="flex justify-center gap-3 mb-8">
+              {Object.entries(LLM_STYLES).map(([key, s]) => (
+                <div key={key} className={`text-xs font-bold px-3 py-1.5 rounded-full ${s.pill}`}>{s.label}</div>
+              ))}
             </div>
-          </form>
+
+            <div className="glass-light rounded-3xl p-8 glow-purple">
+              <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-6">Scan Your AI Visibility — Free</div>
+              <form onSubmit={handleScan} className="space-y-4">
+                <div>
+                  <label className="block text-white/50 text-xs font-semibold mb-2 uppercase tracking-wider">Your startup URL</label>
+                  <input type="url" required placeholder="https://yourstartup.com"
+                    value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))}
+                    className="input-glass w-full rounded-xl px-4 py-3 text-sm" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-white/50 text-xs font-semibold mb-2 uppercase tracking-wider">Company name</label>
+                    <input type="text" placeholder="Acme AI" value={form.name}
+                      onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                      className="input-glass w-full rounded-xl px-4 py-3 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-white/50 text-xs font-semibold mb-2 uppercase tracking-wider">Category</label>
+                    <input type="text" placeholder="AI writing tool" value={form.category}
+                      onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                      className="input-glass w-full rounded-xl px-4 py-3 text-sm" />
+                  </div>
+                </div>
+                {error && <p className="text-red-400 text-xs">{error}</p>}
+                <button type="submit" disabled={loading}
+                  className="w-full py-4 rounded-xl font-bold text-white text-sm disabled:opacity-50 transition-all"
+                  style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}>
+                  {loading ? "Scanning AI sources…" : "Scan My AI Visibility — Free →"}
+                </button>
+              </form>
+            </div>
+
+            {/* How it works */}
+            <div className="grid grid-cols-3 gap-4 mt-8">
+              {[
+                { step: "1", title: "We scan 40+ AI sources", desc: "Every platform ChatGPT, Perplexity, and Gemini crawl and cite." },
+                { step: "2", title: "We fill the gaps",       desc: "Manually submit to every missing knowledge base and AI directory." },
+                { step: "3", title: "You appear in answers",  desc: "When founders ask AI what tool to use — you show up." },
+              ].map(item => (
+                <div key={item.step} className="glass glass-hover rounded-2xl p-5">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs text-white mb-3"
+                    style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}>
+                    {item.step}
+                  </div>
+                  <div className="text-white font-bold text-sm mb-1">{item.title}</div>
+                  <p className="text-white/40 text-xs leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         ) : (
-          <div className="text-left max-w-3xl mx-auto">
+          <div className="max-w-3xl mx-auto">
 
             {/* Narrative */}
             {result.narrative && (
-              <div className="bg-gray-900 text-white rounded-2xl p-6 mb-8">
-                <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">AI Visibility Assessment</div>
-                <p className="text-gray-200 leading-relaxed">{result.narrative}</p>
+              <div className="glass-light rounded-3xl p-6 mb-8 glow-purple">
+                <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-3">AI Visibility Assessment</div>
+                <p className="text-white/70 text-sm leading-relaxed">{result.narrative}</p>
               </div>
             )}
 
-            {/* LLM Score cards */}
+            {/* LLM score bento */}
             <div className="grid grid-cols-3 gap-4 mb-8">
-              {result.llmVisibility.map(l => (
-                <div key={l.llm} className="bg-white border border-gray-200 rounded-xl p-5 text-center">
-                  <div className={`text-3xl font-black mb-1 ${
-                    l.score >= 60 ? "text-green-600" : l.score >= 30 ? "text-yellow-500" : "text-red-500"
-                  }`}>{l.score}%</div>
-                  <div className="text-sm font-bold mb-1">{LLM_LABELS[l.llm]}</div>
-                  <div className="text-xs text-gray-400">{l.covered}/{l.total} sources covered</div>
-                </div>
-              ))}
+              {result.llmVisibility.map(l => {
+                const s = LLM_STYLES[l.llm]
+                const scoreColor = l.score >= 60 ? "text-green-400" : l.score >= 30 ? "text-yellow-400" : "text-red-400"
+                return (
+                  <div key={l.llm} className="glass glass-hover rounded-2xl p-5">
+                    <div className={`text-xs font-bold px-2 py-1 rounded-full w-fit mb-4 ${s.pill}`}>{s.label}</div>
+                    <div className={`text-4xl font-black mb-1 ${scoreColor}`}>{l.score}%</div>
+                    <div className="text-white/30 text-xs mb-3">{l.covered}/{l.total} sources covered</div>
+                    {/* Progress bar */}
+                    <div className="w-full bg-white/05 rounded-full h-1.5">
+                      <div className="h-1.5 rounded-full transition-all" style={{ width: `${l.score}%`, background: s.bar }} />
+                    </div>
+                  </div>
+                )
+              })}
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 mb-8">
-              <div className="bg-green-50 border border-green-200 rounded-xl p-5 text-center">
-                <div className="text-3xl font-black text-green-600 mb-1">{result.listedCount}</div>
-                <div className="text-xs text-gray-500 font-medium">Sources Listed</div>
-              </div>
-              <div className="bg-red-50 border border-red-200 rounded-xl p-5 text-center">
-                <div className="text-3xl font-black text-red-500 mb-1">{result.missingCount}</div>
-                <div className="text-xs text-gray-500 font-medium">Sources Missing</div>
-              </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 text-center">
-                <div className="text-3xl font-black text-blue-600 mb-1">{result.avgScore}%</div>
-                <div className="text-xs text-gray-500 font-medium">Avg AI Visibility</div>
-              </div>
+              {[
+                { label: "Sources Listed",  value: result.listedCount,  color: "text-green-400" },
+                { label: "Sources Missing", value: result.missingCount, color: "text-red-400" },
+                { label: "Avg Visibility",  value: `${result.avgScore}%`, color: "text-purple-400" },
+              ].map(s => (
+                <div key={s.label} className="glass glass-hover rounded-2xl p-5 text-center">
+                  <div className={`text-3xl font-black mb-1 ${s.color}`}>{s.value}</div>
+                  <div className="text-white/30 text-xs uppercase tracking-wider">{s.label}</div>
+                </div>
+              ))}
             </div>
 
             {/* Missing sources */}
-            <h2 className="text-lg font-bold mb-4">Where you&apos;re invisible to AI</h2>
+            <div className="text-white/30 text-xs font-bold uppercase tracking-widest mb-4">Where you&apos;re invisible to AI</div>
             <div className="space-y-2 mb-8">
               {result.missingSources.map((s, i) => (
-                <div key={s.domain} className="flex items-center justify-between border border-gray-200 rounded-xl px-5 py-4">
+                <div key={s.domain} className="glass glass-hover rounded-2xl px-5 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-gray-400 w-5">{i + 1}</span>
+                    <span className="text-white/20 text-sm w-5">{i + 1}</span>
                     <div>
-                      <div className="font-semibold text-sm">{s.name}</div>
-                      <div className="flex gap-1 mt-1">
+                      <div className="text-white font-semibold text-sm mb-1">{s.name}</div>
+                      <div className="flex gap-1 flex-wrap">
                         {s.llms.map(llm => (
-                          <span key={llm} className={`text-xs font-bold px-2 py-0.5 rounded-full ${LLM_COLORS[llm]}`}>
-                            {LLM_LABELS[llm]}
+                          <span key={llm} className={`text-xs font-bold px-2 py-0.5 rounded-full ${LLM_STYLES[llm]?.pill}`}>
+                            {LLM_STYLES[llm]?.label}
                           </span>
                         ))}
                       </div>
                     </div>
                   </div>
                   <div className={`text-xs font-bold px-2 py-1 rounded-full ${
-                    s.priority === 1 ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
+                    s.priority === 1
+                      ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                      : "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
                   }`}>
                     {s.priority === 1 ? "High priority" : "Medium"}
                   </div>
@@ -173,49 +207,26 @@ export default function AIVisibilityPage() {
             </div>
 
             {/* CTA */}
-            <div className="bg-black text-white rounded-2xl p-8 text-center">
-              <h3 className="text-2xl font-black mb-3">
+            <div className="glass-light rounded-3xl p-8 glow-purple text-center">
+              <h3 className="text-2xl font-black text-white mb-3">
                 Get listed on all {result.missingCount} missing sources
               </h3>
-              <p className="text-gray-400 text-sm mb-6">
-                We manually submit your startup to every AI-indexed source you&apos;re missing. One-time $299 submission + optional $79/mo to monitor and maintain your AI visibility.
+              <p className="text-white/40 text-sm mb-6 max-w-sm mx-auto">
+                Manual submission to every AI-indexed source you&apos;re missing. $299 one-time + $79/mo to stay visible.
               </p>
-              <div className="mb-4">
-                <input type="email" placeholder="Your email" value={form.email}
-                  onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                  className="bg-white/10 border border-white/20 text-white placeholder-gray-400 rounded-lg px-4 py-3 text-sm w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-white/40" />
-              </div>
+              <input type="email" placeholder="Your email" value={form.email}
+                onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                className="input-glass w-full max-w-sm rounded-xl px-4 py-3 text-sm mb-4 mx-auto block" />
               <button onClick={handleBuy} disabled={checkingOut || !form.email}
-                className="bg-white text-black font-bold py-4 px-8 rounded-xl hover:bg-gray-100 disabled:opacity-50 transition text-sm">
+                className="py-4 px-8 rounded-xl font-bold text-white text-sm disabled:opacity-50 transition-all"
+                style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)" }}>
                 {checkingOut ? "Redirecting…" : "Get Me Found in AI — $299 →"}
               </button>
-              <p className="text-xs text-gray-500 mt-3">Results within 14 days · Money-back guarantee</p>
+              <p className="text-white/20 text-xs mt-3">Results within 14 days · Money-back guarantee</p>
             </div>
           </div>
         )}
-      </section>
-
-      {/* How it works */}
-      {!result && (
-        <section className="border-t border-gray-100 py-16 bg-gray-50">
-          <div className="max-w-3xl mx-auto px-6">
-            <h2 className="text-2xl font-black text-center mb-10">How AI Visibility Works</h2>
-            <div className="grid grid-cols-3 gap-6">
-              {[
-                { step: "1", title: "We scan 40+ AI sources", desc: "Check every platform ChatGPT, Perplexity, and Gemini crawl and cite in their answers." },
-                { step: "2", title: "We submit to the gaps", desc: "Manually add your startup to every missing source — structured data, knowledge bases, review platforms, AI directories." },
-                { step: "3", title: "You appear in AI answers", desc: "When someone asks an AI what tool to use in your category, your startup shows up." },
-              ].map(item => (
-                <div key={item.step} className="text-center">
-                  <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-sm mx-auto mb-4">{item.step}</div>
-                  <div className="font-bold mb-2">{item.title}</div>
-                  <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      </div>
     </main>
   )
 }
