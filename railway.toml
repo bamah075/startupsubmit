@@ -1,0 +1,14 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npm run start"
+healthcheckPath = "/"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"
+
+# Cron job — runs listing health check every day at 6am UTC
+[[cronJobs]]
+name = "listing-health-check"
+schedule = "0 6 * * *"
+command = "curl -X POST $RAILWAY_PUBLIC_DOMAIN/api/monitor/check -H 'x-cron-secret: $CRON_SECRET'"
