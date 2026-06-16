@@ -26,12 +26,29 @@ export async function POST(req: NextRequest) {
       await sendReportEmail(report.email, reportId, report.gapCount)
     }
 
+    if (type === "ai_visibility") {
+      // Future: trigger AI visibility submission workflow
+      console.log("AI visibility purchase:", session.customer_email)
+    }
+
     if (type === "agency") {
-      await prisma.user.upsert({
+      const user = await prisma.user.upsert({
         where: { email: session.customer_email },
         update: { stripeCustomerId: session.customer },
         create: { email: session.customer_email, stripeCustomerId: session.customer },
       })
+      // Provision agency if not already set up
+      const existing = await prisma.agency.findUnique({ where: { userId: user.id } })
+      if (!existing) {
+        await prisma.agency.create({
+          data: {
+            userId: user.id,
+            name: session.customer_details?.name ?? "My Agency",
+            plan: "agency_starter",
+            credits: 10,
+          },
+        })
+      }
     }
   }
 
